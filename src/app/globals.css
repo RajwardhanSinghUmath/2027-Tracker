@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --color-card: var(--card);
+  --color-card-foreground: var(--fg);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-fg);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-fg);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-fg);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+}
+
+:root {
+  --bg: #f6f7f9;
+  --fg: #111827;
+  --card: #ffffff;
+  --muted: #f0f2f5;
+  --muted-fg: #5b6472;
+  --border: #e3e6ec;
+  --primary: #1f4ed8;
+  --primary-fg: #ffffff;
+  --secondary: #eceff4;
+  --secondary-fg: #1f2937;
+  --success: #0f766e;
+  --warning: #b45309;
+  --danger: #be123c;
+}
+
+.dark {
+  --bg: #0b0d11;
+  --fg: #eef1f5;
+  --card: #13161c;
+  --muted: #1b1f27;
+  --muted-fg: #949dad;
+  --border: #252a34;
+  --primary: #3b82f6;
+  --primary-fg: #ffffff;
+  --secondary: #1e232c;
+  --secondary-fg: #e5e7eb;
+  --success: #14b8a6;
+  --warning: #f59e0b;
+  --danger: #fb7185;
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth print styles for Yearly Review PDF export */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .print-card {
+    break-inside: avoid;
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Safe area padding for mobile bottom nav */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}

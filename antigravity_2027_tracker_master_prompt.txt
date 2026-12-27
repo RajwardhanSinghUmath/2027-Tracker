@@ -1,0 +1,848 @@
+MASTER BUILD PROMPT FOR GOOGLE ANTIGRAVITY
+PROJECT: PERSONAL 2027 GOAL, TRAINING & LIFE TRACKER
+OWNER: ONE USER ONLY
+TIMEZONE: Asia/Kolkata
+TARGET DEPLOYMENT: PUBLICLY HOSTED WEB APP, PRIVATE USER DATA, PHONE + LAPTOP
+
+You are acting as a senior product engineer, UX designer, database architect, QA engineer and deployment engineer. Build a complete, production-quality, full-stack personal tracking application for one user. Do not stop at a mockup, static dashboard, frontend-only prototype, or a plan. Implement the application, database, authentication, persistence, calculations, responsive UI, tests, and deployment configuration.
+
+The app is for one person. It must work reliably on both a phone and laptop, preserve data across devices, and be usable every day with minimal friction. The user wants to track exact numerical data, not just binary goal completion. Make sensible implementation decisions without repeatedly asking questions. If a credential, account action, or deployment secret is required, clearly identify the exact step and continue building everything else.
+
+============================================================
+1. PRODUCT PRINCIPLES
+============================================================
+
+1. Data integrity comes first. Never fabricate, infer, silently round, or overwrite user-entered measurements.
+2. Every meaningful record must persist in a real database and sync across devices after authentication.
+3. Mobile-first, fast, clean, low-friction interface. It should feel like a polished personal product, not an admin dashboard.
+4. Desktop should use available width intelligently without making mobile layouts cramped.
+5. The user is the only intended user. Do not build public profiles, social features, leaderboards, followers, or multi-user collaboration.
+6. The app should make daily logging easy and weekly/monthly progress insightful.
+7. Keep the user in control. Allow editing, correcting, deleting and exporting their own records.
+8. Avoid motivational fluff, streak shaming, excessive notifications, gamification clutter, or arbitrary scores.
+9. Distinguish planned targets, actual results, estimates and verified results.
+10. Do not claim a goal was achieved unless the underlying numerical data supports it.
+11. Use Asia/Kolkata as the default timezone. Store timestamps safely (UTC in storage where appropriate) and render dates in Asia/Kolkata.
+12. Build for calendar year 2027, but do not hard-code the app so it becomes unusable after 2027. Make the goal year configurable, with 2027 as the initial year.
+13. The app is private. Protect all user data with authentication, database access policies and secure server-side handling. Never expose service-role secrets in browser code.
+
+============================================================
+2. USER'S 2027 GOALS — SOURCE OF TRUTH
+============================================================
+
+CAREER IS THE HIGHEST-PRIORITY LIFE AREA.
+The tracker should include a career goals area, but do not invent a detailed study timetable, company application list, or arbitrary daily hours. Let the user define and log career tasks, study sessions, applications, interview/OA attempts and milestones.
+
+PHYSIQUE / STRENGTH:
+- Target body weight: 70 kg.
+- Strength targets:
+  - Bench press: 80 kg.
+  - Squat: 100 kg.
+  - Deadlift: 130 kg.
+- Main fitness priority: aesthetic physique and muscle retention/gain while cutting toward 70 kg.
+- Athletic performance is secondary to physique and career.
+- User intends to lift 5 days per week using PPLPP:
+  - Push
+  - Pull
+  - Legs
+  - Push
+  - Pull
+- Do not force a specific exercise list or prescribe a program. Provide configurable workout templates and logging.
+- Track actual exercise, sets, reps, load, RPE/RIR if entered, workout duration and notes.
+- Support kg as the default load unit.
+- Support estimated 1RM calculations, clearly labelled as estimates and never confused with tested 1RM.
+- Track body weight over time and optional body measurements (waist, chest, arms, thighs, etc.) and progress photos if the user chooses.
+- Do not make calorie tracking mandatory. Include optional nutrition fields only if they do not clutter daily logging.
+
+RUNNING / ENDURANCE:
+- Annual running distance target: 1,000 km during the selected goal year.
+- 5K target: under 25:00.
+- 10K target: under 60:00.
+- Half marathon target: under 2:00:00.
+- Marathon target: under 5:00:00.
+- The planned weekly structure is three priority running sessions:
+  1. Sunday long run.
+  2. One threshold session, generally on a push or pull day.
+  3. One interval session, generally on a push or pull day.
+- The user describes the two weekday quality sessions as “5Ks” (one threshold and one interval). Do not assume that every workout's total distance is exactly 5.00 km. Store actual distance and workout structure. Make session type configurable.
+- Optional easy runs may happen when recovery and schedule permit. They are not mandatory targets and must not be treated as missed commitments.
+- Running must coexist with five lifting days. Physique and career have priority; avoid pushing excessive running volume or presenting fatigue as a badge of honour.
+- Log exact distance in km (allow decimals), duration, pace, date, session type, route/location optional, elevation optional, average/max heart rate optional, perceived effort/RPE, surface, weather optional, shoes optional, notes, and source (manual/import).
+- Calculate pace from distance and duration. If the user enters pace instead, make the source of the value explicit and avoid contradictory values.
+- Support race efforts and personal bests for 1K, mile, 5K, 10K, 15K, 20K, half marathon, 30K and marathon. Allow custom distances.
+- Track total yearly distance, monthly distance, weekly distance, number of runs, longest run, quality-session counts and race PBs.
+- Do not infer that an official race PB was achieved from a training run unless the user marks it as a PB / race result.
+
+DAILY STEPS:
+- Daily target: 15,000 steps.
+- Critical requirement: store the exact step count for every date, not merely “achieved / not achieved”.
+- Weekly step target should be calculated from the daily target: 15,000 x 7 = 105,000 steps per full week.
+- Weekly totals must sum actual entered daily steps. For example, 10,000 one day and 20,000 another day must contribute 30,000 steps, not one success and one failure.
+- Show daily actual, daily difference from target, weekly total, weekly target, weekly surplus/deficit, weekly average per day, best day and lowest day.
+- Missing data is NOT zero. Show missing days separately and indicate whether the week is complete or partial.
+- Allow a user to edit a past day's step count.
+- Support manual entry initially. Architect the data model so a future Health Connect / Samsung Health import can be added, but do not pretend an integration exists if it has not been implemented and tested.
+- If duplicate imports are possible in a future integration, include source identifiers and duplicate prevention.
+
+EXPERIENCES:
+- Complete two group trips during 2027.
+- Learn swimming if practical. Track progress through milestones such as water comfort, floating, breathing, kicking, basic stroke, continuous swimming and distance. Make milestones editable; do not assume the user has access to a pool or lessons.
+- Do not include solo travel goals.
+- Do not include a startup/product-building goal.
+- Do not include a book-reading target.
+- Do not include a 2027 debt repayment goal. Family debt planning is deferred to 2028 and should not appear as a 2027 objective.
+
+CAREER:
+- Career remains the highest priority.
+- Include flexible career goals and milestone tracking:
+  - Goal / outcome title.
+  - Category (DSA, competitive programming, core CS, LLD, HLD, project, internship, job application, OA, interview, coursework, other).
+  - Target date, status, priority, notes and completion date.
+  - Study/practice session logs with date, duration, category, topic, outcome and notes.
+  - OA/interview/application logs with company, role, date, stage, result, score if applicable, link/notes.
+- The user may pursue Google off-campus SDE hiring and a six-month internship starting around January 2028, but these are aspirations, not guaranteed outcomes. Keep them editable and do not display them as achieved or guaranteed.
+- Do not force daily career hours or make arbitrary assumptions about company hiring windows.
+- Provide weekly totals for focused career work if the user logs sessions, but do not shame low-hour days.
+
+============================================================
+3. INFORMATION ARCHITECTURE / MAIN NAVIGATION
+============================================================
+
+Create these primary sections:
+
+A. TODAY
+B. DASHBOARD
+C. TRAINING
+   - Strength
+   - Running
+   - Steps
+   - Body metrics
+D. CAREER
+E. EXPERIENCES
+F. REVIEWS
+   - Daily history
+   - Weekly reviews
+   - Monthly reviews
+   - Yearly overview
+G. SETTINGS / DATA
+
+On mobile, use a compact bottom navigation or similarly ergonomic navigation. On desktop, use a left sidebar or top navigation. Ensure the main daily actions are reachable in one or two taps.
+
+============================================================
+4. TODAY SCREEN — DAILY COMMAND CENTRE
+============================================================
+
+This is the most-used screen. It should show the selected local date and a concise overview.
+
+Top area:
+- Greeting or neutral date heading.
+- Date selector with previous/next day and calendar picker.
+- “Today” shortcut.
+- Current day of week.
+- A small sync status indicator: saved / syncing / offline / error.
+- Never show a fake “saved” state before the database confirms persistence.
+
+Daily cards / sections:
+1. Steps:
+   - Exact numeric entry field.
+   - Display entered steps.
+   - Display target 15,000.
+   - Display difference (+/-).
+   - Save/edit action.
+   - If no entry exists, show “Not logged”, not 0.
+2. Training plan:
+   - Show planned workout based on editable weekly schedule.
+   - Allow marking workout completed, skipped, or rest day.
+   - Completion should link to a real workout log. Do not allow “completed” without either a log or an explicit quick-log record.
+3. Running:
+   - Show planned run type if scheduled.
+   - Quick-log run action.
+   - Show actual distance and duration when logged.
+   - Optional run notes.
+4. Career:
+   - Show today's tasks from user-created tasks.
+   - Add task, complete task, defer task.
+   - Optional focused work session timer/manual duration entry. If a timer is used, persist safely and handle browser refresh/device changes sensibly.
+5. Body weight:
+   - Quick-entry field with kg.
+   - Show most recent entry and date.
+   - Never copy yesterday's weight into today's record.
+6. Notes:
+   - A short daily reflection / notes field.
+   - Optional energy, mood, sleep duration and soreness fields. These are optional and should not be framed as diagnoses.
+
+Daily checklist:
+- A configurable checklist, not a rigid set of assumptions.
+- Default items can include: steps logged, planned lift logged, planned run logged (only when scheduled), career task/session logged, body weight logged (optional), reflection (optional).
+- Distinguish “not scheduled”, “not logged”, “completed”, “skipped” and “not applicable”.
+- Do not count optional items as failures.
+- Do not count a rest day as a missed workout.
+- User can customise checklist items and disable them.
+
+Quick add:
+- Steps
+- Weight
+- Strength workout
+- Run
+- Career session
+- Career task
+- Note
+Make forms short, use sensible defaults, and allow detailed fields to expand progressively.
+
+============================================================
+5. WEEKLY SCHEDULE AND TRAINING PLANNER
+============================================================
+
+Provide a configurable weekly calendar. Initial suggested structure:
+
+- Monday: Push + optional threshold or interval run (user chooses which weekday).
+- Tuesday: Pull.
+- Wednesday: Legs.
+- Thursday: Push + the other quality run (user chooses which weekday).
+- Friday: Pull.
+- Saturday: Rest / recovery / optional easy run.
+- Sunday: Long run.
+
+Important:
+- This is only a suggested initial schedule. Make all days editable.
+- User's core structure is five lifting days (PPLPP) and three priority runs per week (one threshold, one interval, one Sunday long run).
+- The two quality run days should be assignable to push/pull days and should not default to leg day.
+- User may change the day order or take a rest day. Do not hard-code weekdays into calculations.
+- Show conflicts and unusually dense days, but do not automatically move sessions.
+- Optional easy runs should be labelled optional and excluded from mandatory completion metrics.
+- Allow planned distance/time to be set for runs, but never treat planned values as actual results.
+- Allow deload weeks, rest days, travel days, illness/injury notes and schedule exceptions.
+- Do not create an aggressive progression plan automatically. The user or coach can enter planned training; the app tracks it.
+
+============================================================
+6. STRENGTH TRAINING MODULE
+============================================================
+
+Workout logging must be robust and fast.
+
+Workout fields:
+- Date and start time (optional).
+- Workout type: Push / Pull / Legs / Upper / Lower / Full body / Custom.
+- Duration.
+- Exercises in order.
+- Per exercise: exercise name, equipment/category optional, sets, reps, load in kg, RPE/RIR optional, rest optional, notes.
+- Support bodyweight exercises and assisted exercises.
+- Support warm-up sets and working sets.
+- Support supersets if feasible.
+- Allow duplicate / copy previous workout as a starting template.
+- Allow custom templates and reorder exercises.
+- Allow editing and deleting workout logs with confirmation.
+
+Strength insights:
+- Total sets by muscle group if the user assigns muscle groups to exercises.
+- Weekly hard sets by muscle group, clearly based only on entered/labelled sets.
+- Total training volume (sets x reps x load) where meaningful; do not combine bodyweight and loaded volume misleadingly.
+- Exercise history and load/reps progression.
+- Estimated 1RM trend using a documented formula (e.g. Epley) and only where appropriate.
+- Best set, rep PR and estimated 1RM PR.
+- Bench, squat and deadlift target progress.
+- Show current best verified lift separately from estimated 1RM.
+- Allow user to mark a lift as tested 1RM with date.
+- Show target gap in kg and percentage.
+- Do not assume all lifts are tested on the same day.
+- Avoid false precision; round displayed estimated 1RM sensibly (e.g. nearest 0.5 or 1 kg).
+- Never count warm-up sets as hard sets by default.
+- Let user choose whether a set counts as a working/hard set.
+
+============================================================
+7. RUNNING MODULE
+============================================================
+
+Run entry must support:
+- Date.
+- Run type: Easy / Long / Threshold / Intervals / Tempo / Recovery / Race / Time trial / Other.
+- Total distance in km (decimal).
+- Total elapsed time (hh:mm:ss or mm:ss).
+- Moving time optional.
+- Average pace auto-calculated.
+- Splits/laps optional.
+- Interval structure optional (e.g. warm-up, repeats, recovery, cool-down).
+- Average HR, max HR, elevation gain, cadence, perceived effort, surface, shoes, route, weather and notes all optional.
+- Source: manual / imported / other.
+- PB flag and race flag.
+- Link to external activity (Strava etc.) optional.
+
+Calculations:
+- Pace = duration / distance, displayed as min:sec per km.
+- Speed optional.
+- Annual distance = sum of actual run distances in the goal year.
+- Weekly and monthly distance from actual runs.
+- Do not count planned runs.
+- Do not count a duplicate imported activity twice.
+- Show missing data distinctly.
+- Support distance units km and miles in settings, with km as default and canonical storage.
+- Support time entry validation and pace validation.
+- A 0 km run should not be accepted as a completed run.
+- Do not silently change distance or time after save.
+
+Run analytics:
+- Total km against 1,000 km target.
+- Percent completion.
+- Required average distance per remaining week/month to reach annual target, based on remaining calendar time.
+- Weekly mileage graph and monthly mileage graph.
+- Number of runs, average run distance, longest run.
+- Distribution by run type.
+- Threshold/interval/long run consistency.
+- Long-run distance progression.
+- Pace trends only compare like-for-like run types or clearly explain limitations.
+- Personal bests for standard distances.
+- Goal cards for 5K, 10K, half marathon and marathon.
+- For each target, show target time, best verified time, gap and status.
+- Time goals:
+  - 5K: 25:00 (achievement requires strictly below 25:00).
+  - 10K: 60:00 (strictly below 60:00).
+  - Half marathon: 2:00:00 (strictly below 2 hours).
+  - Marathon: 5:00:00 (strictly below 5 hours).
+- If result equals the target exactly, show “Target reached, sub-target not yet reached” or equivalent. Do not label it sub-25/sub-60/sub-2/sub-5.
+- Do not estimate race times from a short run and display them as PBs. If predictive estimates are offered, label them clearly as estimates and separate them from actual performances.
+- Support a goal completion record with proof/source notes.
+
+============================================================
+8. STEP TRACKING MODULE — EXACT VALUES
+============================================================
+
+This module is especially important.
+
+Data model:
+- One step record per local calendar date per source, with exact integer steps.
+- Store date, step count, source, notes, created_at, updated_at.
+- If only one source is used, enforce one record per date. If multiple sources are later supported, define a deterministic daily aggregation rule and avoid double counting.
+- Manual corrections should update the existing record rather than create duplicate daily totals.
+
+UI:
+- Calendar or table with one row per date.
+- Exact step count shown.
+- Target line at 15,000.
+- Daily surplus/deficit shown.
+- Missing day visibly distinct.
+- Batch entry for multiple past days is useful.
+- Allow import/export CSV.
+- Do not use a checkbox as the only step input.
+
+Analytics:
+- Daily steps chart.
+- Weekly sum and target.
+- Weekly average per calendar day.
+- Average over days with data, shown separately from average over all seven days.
+- Count of days above 15k, at 15k, below 15k and missing.
+- Total weekly steps.
+- Weekly target = 105,000 for a full seven-day week.
+- Weekly surplus/deficit = actual recorded total minus target, but clearly flag incomplete weeks because missing days are unknown, not zero.
+- Monthly step total and daily average.
+- Best day and lowest recorded day.
+- Longest streak meeting 15k may be shown as a secondary metric, never the main metric.
+- Allow different daily target in settings, but default 15,000.
+- For partial weeks at the beginning/end of the year, calculate target proportionally to the number of calendar days in the selected period, and label it partial.
+
+Example correctness test:
+If Monday = 10,000 and Tuesday = 20,000, recorded total = 30,000, not “one successful day”. If Wednesday through Sunday are missing, the week must show 30,000 recorded, 75,000 expected target for those seven days in total, and five missing days; it must not pretend the actual weekly total is 30,000 complete.
+
+============================================================
+9. BODY METRICS / PHYSIQUE MODULE
+============================================================
+
+Track:
+- Body weight (kg), date and optional time.
+- Waist circumference (cm).
+- Optional chest, relaxed arm, flexed arm, thigh, calf and neck measurements.
+- Optional body-fat estimate with method/source field. Make it clear that consumer estimates are imprecise.
+- Optional progress photos with private storage and explicit upload/delete controls.
+- Notes such as travel, illness, unusual meal, etc.
+- Do not infer body-fat percentage from weight/height/waist without a validated method.
+- Do not treat one weigh-in as a trend.
+
+Insights:
+- Weight trend chart with configurable 7-day and 30-day moving averages.
+- Latest weight, change from starting weight, change from previous week and distance to 70 kg target.
+- Weekly average weight, not only lowest weight.
+- Waist trend.
+- Weight target progress.
+- Optional rate of change per week based on actual measurements.
+- Show data gaps and avoid drawing misleading continuous lines across long gaps.
+- Do not encourage rapid weight loss or automatically recommend calorie restriction.
+
+============================================================
+10. CAREER TRACKER
+============================================================
+
+This module must be flexible because career tasks evolve.
+
+Career dashboard:
+- Active goals and milestones.
+- Upcoming deadlines.
+- Completed milestones.
+- Weekly focused work duration, based only on logged sessions.
+- Breakdown by category.
+- Recent applications / OAs / interviews.
+- Optional notes and links.
+
+Task fields:
+- Title, description, category, priority (high/medium/low), due date, status (not started/in progress/blocked/completed/dropped), estimated effort optional, actual effort optional, notes.
+- Parent goal / project optional.
+- Allow subtasks and recurring tasks if practical.
+- Do not auto-create recurring tasks without user consent.
+
+Session fields:
+- Date, start/end or duration, category, topic, task/goal link, outcome, notes.
+- Track DSA problems attempted/solved, contest participation and OA attempts as optional structured fields.
+- For DSA, allow platform, problem title/URL, difficulty, topic, result, time taken, hints/solution used, revisit date.
+- For competitive programming, allow platform, contest name/date, rating before/after, rank, problems solved.
+- For applications, company, role, job URL, date applied, current stage, status, notes.
+- For OAs/interviews, company, role, date, stage, result, score/feedback, notes.
+- All values editable.
+- Do not scrape websites or claim to monitor openings automatically unless a real integration has been implemented and authorised.
+
+============================================================
+11. EXPERIENCES MODULE
+============================================================
+
+Group trips:
+- Goal: two group trips in 2027.
+- Create trip records with title, dates, destination, participants/notes, estimated/actual cost optional, status (idea/planned/booked/completed/cancelled), photos/links optional.
+- Count a trip toward the two-trip goal only when marked completed.
+- Do not assume solo trips.
+- Show 0/2, 1/2, 2/2 progress.
+
+Swimming:
+- Goal: learn swimming, subject to practical access.
+- Editable milestones, suggested initial milestones:
+  1. Find a feasible pool / lesson option.
+  2. Water comfort and safe pool entry/exit.
+  3. Floating.
+  4. Controlled exhalation / breathing.
+  5. Kicking with support.
+  6. Basic stroke technique.
+  7. Swim a continuous short distance.
+  8. Build continuous distance / confidence.
+- Each milestone has status, date, notes and optional evidence.
+- Do not count “learned swimming” until the user explicitly marks the final milestone/goal complete.
+- User can mark this goal paused or not feasible without being penalised.
+
+============================================================
+12. DAILY, WEEKLY, MONTHLY AND YEARLY REVIEWS
+============================================================
+
+DAILY:
+- Show actual logged values, planned vs completed training, steps, body weight, career activity and notes.
+- Show missing records without assuming zero.
+- Let user edit past days.
+- Keep daily reflection optional.
+
+WEEKLY REVIEW:
+Generate automatically from stored records, with a manual review note field.
+Include:
+- Week start/end dates.
+- Steps: exact total, target, difference, daily average, days above 15k, missing days.
+- Running: total km, number of runs, long-run distance, run-type breakdown, progress toward annual km target.
+- Lifting: sessions completed, workout days, main lift trends, working sets/volume if data supports it.
+- Body weight: weekly average and change vs previous week.
+- Career: focused hours, tasks completed, milestones, DSA/OA/interview data if logged.
+- Experiences: trip/swimming progress if any.
+- Planned vs actual summary.
+- Recovery/context notes if entered.
+- “What went well”, “What did not go well”, “What to change next week”.
+- Do not create fabricated explanations or recommendations. Insights must cite the data they are based on.
+- Do not equate a missed optional session with a failure.
+
+MONTHLY REVIEW:
+- Monthly step total and average.
+- Monthly run distance and number of runs.
+- Annual mileage progress and remaining average km/week required.
+- Lifting frequency and key lift trends.
+- Weight trend and waist trend.
+- Career session totals and milestone progress.
+- Completed group trips and swimming milestones.
+- Goals on track / at risk / insufficient data, with transparent rules.
+- Month notes and next-month focus.
+
+YEARLY REVIEW:
+- Progress against all defined goals.
+- Best performances and strength milestones.
+- Annual run mileage.
+- Step total and average.
+- Weight change over the year.
+- Career outcomes and milestones.
+- Two group trips progress.
+- Swimming progress.
+- Timeline of important events.
+- Exportable year-end report (PDF or print-friendly page).
+
+IMPORTANT: Weekly/monthly/yearly summaries must be generated from actual database records, not hard-coded sample values. If data is missing, say “insufficient data”.
+
+============================================================
+13. DASHBOARD / VISUAL DESIGN
+============================================================
+
+Create a polished dashboard with:
+- Overall year progress, but do not collapse everything into one meaningless composite score.
+- Separate goal cards for Career, Physique, Strength, Running, Steps, Trips and Swimming.
+- Clear progress bars only where a meaningful numeric target exists.
+- Charts for:
+  - Body weight trend.
+  - Weekly/monthly running distance.
+  - Step totals and daily step counts.
+  - Strength progression for bench, squat and deadlift.
+  - Career focus time and milestones.
+- Recent activity feed.
+- Upcoming deadlines and planned training.
+- Quick-add actions.
+- Filters by date range and category.
+
+Visual direction:
+- Premium, understated, modern, data-focused.
+- Clean typography, strong hierarchy, generous but efficient spacing.
+- Dark mode and light mode.
+- Avoid excessive gradients, neon, glassmorphism, emoji overload and giant empty hero sections.
+- Use accessible colour contrast.
+- Use colour consistently for status, not decoration.
+- Charts need axis labels, units, tooltips and sensible date aggregation.
+- Every chart should have an empty state and loading/error state.
+- Mobile cards should be compact and readable.
+- Use responsive tables or card lists on small screens.
+
+============================================================
+14. TECH STACK AND ARCHITECTURE
+============================================================
+
+Preferred stack (use current stable compatible versions):
+- Next.js with App Router.
+- TypeScript, strict mode.
+- Tailwind CSS.
+- A high-quality component system such as shadcn/ui.
+- Supabase for PostgreSQL database, authentication and private object storage if photos are implemented.
+- Recharts or another maintained charting library.
+- Zod for input validation.
+- React Hook Form where useful.
+- Vercel deployment.
+- PWA support so the app can be installed on Android and used conveniently on laptop browsers.
+
+If there is a compelling technical reason to choose an alternative, explain it briefly in README and keep the same functional requirements.
+
+Architecture:
+- Server-side validation for all mutations.
+- Typed database access.
+- Reusable domain calculation functions separate from UI components.
+- Avoid placing important business logic only inside React components.
+- Use database constraints and indexes.
+- Use migrations committed to the repository.
+- Use environment variables and provide .env.example.
+- Do not hard-code API keys.
+- Never expose Supabase service-role key to the client.
+- Use Supabase Row Level Security (RLS) for all user-owned data.
+- Ensure the authenticated user can only read/write their own records.
+- For a single-user app, still use proper authentication and RLS; do not rely on obscurity or a hidden URL.
+- Provide secure account bootstrap / allowlist behaviour if practical, so random visitors cannot register and access the app.
+- If public sign-up is enabled by Supabase defaults, disable it or restrict it. The owner should be the only allowed account.
+- Protect private photos with private storage buckets and signed URLs.
+- Add CSRF-safe/auth-safe patterns appropriate to the framework.
+- Handle session refresh and sign-out correctly.
+- Do not store sensitive tokens in localStorage manually if the auth SDK has a safer supported method.
+
+Persistence and sync:
+- All primary data saved to PostgreSQL.
+- After save, confirm server/database success before showing “saved”.
+- Optimistic UI is acceptable only with rollback on failure.
+- Add clear loading, success, offline and error states.
+- If offline-first caching is implemented, queue writes carefully and resolve conflicts transparently.
+- Do not silently overwrite newer data from another device.
+- Include updated_at and version/conflict handling where appropriate.
+- On login from another device, all records should appear.
+- Test on two separate browser sessions/devices.
+
+============================================================
+15. DATABASE DESIGN
+============================================================
+
+Design a normalised but practical schema. At minimum consider:
+
+- profiles / user_settings
+- goal_years
+- goals
+- daily_logs
+- step_logs
+- body_measurements
+- workout_templates
+- workout_logs
+- workout_exercises
+- workout_sets
+- run_logs
+- run_splits / run_intervals (optional)
+- career_goals
+- career_tasks
+- career_sessions
+- dsa_logs
+- contest_logs
+- application_logs
+- assessment_logs
+- trips
+- swimming_milestones
+- daily_notes
+- weekly_reviews
+- monthly_reviews
+- attachments / progress_photos (if implemented)
+- activity_sources / import_records (future-compatible)
+
+Use UUID primary keys. Include user_id foreign keys for all user-owned records. Include created_at and updated_at where relevant. Use proper unique constraints, check constraints and indexes.
+
+Important data modelling rules:
+- Use DATE for local calendar-day records such as steps and daily weight records where appropriate.
+- Store timestamps in timestamptz.
+- Do not use floating-point for exact distance/time/weight values where avoidable. Use numeric/decimal or integer base units.
+- Store run distance in a canonical unit (e.g. metres as integer or decimal km) and format as km in UI.
+- Store durations in integer seconds.
+- Store step counts as integers.
+- Store weights and body measurements as decimal numeric.
+- Preserve the original entered value/source if conversions or imports are performed.
+- Use unique constraints to prevent duplicate daily step records per user/date/source as designed.
+- Avoid storing computed weekly totals as the only source of truth. Derive them from raw records or cache them with invalidation.
+- Store manual review text separately from calculated summary data.
+- Ensure deleting a parent record does not unexpectedly delete unrelated data.
+- Provide a schema diagram or a clear schema section in README.
+
+============================================================
+16. DATA VALIDATION AND EDGE CASES
+============================================================
+
+Validate all forms both client-side and server-side.
+
+Examples:
+- Steps must be a non-negative integer within a sensible maximum.
+- Weight must be positive and within a broad plausible range; allow correction with confirmation rather than silently reject legitimate unusual values.
+- Run distance must be positive.
+- Run duration must be positive.
+- Pace must be derived consistently.
+- Workout reps and sets must be valid positive integers.
+- Load must be non-negative; support bodyweight.
+- Career duration must be positive.
+- Dates must be valid.
+- Prevent duplicate submissions from double taps.
+- Confirm destructive actions.
+- Handle leap years and year boundaries.
+- Weeks should have a consistent definition (Monday–Sunday, Asia/Kolkata). State this in the UI.
+- For a week spanning two calendar years, clearly define whether it belongs to the year by week start date or calendar days. Prefer calendar-day aggregation for annual totals, and label weekly periods by actual dates.
+- Do not count missing days as zero for averages that claim to be averages of recorded days.
+- Do not count optional easy runs as missed mandatory sessions.
+- Do not count planned sessions as completed sessions.
+- Do not infer body weight on days without weigh-ins.
+- Do not infer that a goal is achieved from incomplete or estimated data.
+- Handle timezone and daylight-saving changes robustly even though Asia/Kolkata currently has no DST.
+- Handle network interruption during save and provide retry.
+
+============================================================
+17. IMPORT, EXPORT AND DATA OWNERSHIP
+============================================================
+
+The user must own and be able to retrieve their data.
+
+Implement:
+- Export all user data as JSON.
+- Export key datasets as CSV (steps, runs, workouts, body measurements, career sessions).
+- Import CSV for steps and runs if feasible, with preview, validation and duplicate detection.
+- Do not overwrite existing records without showing a conflict preview and asking for confirmation.
+- Provide a backup/export action in Settings.
+- Provide delete-account/data workflow with explicit confirmation and clear consequences.
+- If progress photos are stored, include them in the backup strategy or explain separately how to download them.
+- Add a clear privacy note: private data, who can access it, and how to delete/export it.
+
+============================================================
+18. NOTIFICATIONS AND REMINDERS
+============================================================
+
+Keep reminders optional and user-controlled.
+- Optional daily reminder to enter steps.
+- Optional weekly review reminder.
+- Optional reminder for planned sessions.
+- Do not send notifications by default.
+- If browser push notifications are not fully implemented, do not display fake toggles. Use simple in-app reminders or omit.
+- Respect phone/browser permission settings.
+
+============================================================
+19. TESTING REQUIREMENTS
+============================================================
+
+Write automated tests for core calculations and critical workflows.
+
+At minimum test:
+A. Steps:
+- 10,000 Monday + 20,000 Tuesday = 30,000 recorded weekly steps.
+- Missing Wednesday–Sunday are missing, not zero.
+- Weekly target for a complete week is 105,000.
+- Weekly deficit/surplus calculated correctly.
+- Partial week target is proportional to calendar days.
+- Editing a date updates the record, no duplicate.
+
+B. Running:
+- Pace calculations correct for km and seconds.
+- Annual mileage sums actual runs only.
+- Planned run excluded.
+- Optional easy run excluded from mandatory run-session compliance.
+- Target comparison uses strict “under” semantics.
+- Exactly 25:00 for 5K is not labelled sub-25.
+- Exactly 60:00 for 10K is not labelled sub-60.
+- Exactly 2:00:00 half marathon is not labelled sub-2.
+- Exactly 5:00:00 marathon is not labelled sub-5.
+- Duplicate import is rejected or safely merged.
+
+C. Strength:
+- Epley estimated 1RM calculation.
+- Warm-up sets excluded from hard-set counts by default.
+- Tested 1RM and estimated 1RM displayed separately.
+- Exercise history sorted by date.
+
+D. Body metrics:
+- Moving average handles missing dates correctly.
+- No fabricated weight values for missing days.
+
+E. Dates:
+- Week Monday–Sunday.
+- Year totals handle year boundary correctly.
+- Asia/Kolkata display is consistent.
+
+F. Auth / security:
+- Unauthenticated user cannot access private data.
+- A second unrelated account cannot read or write the owner's data.
+- RLS policies verified.
+- Secrets are not included in client bundle.
+
+G. Cross-device:
+- Create a record on device/session A.
+- Sign in on device/session B.
+- Confirm the record appears.
+- Edit from B and verify A sees the updated record after refresh/revalidation.
+
+============================================================
+20. DEPLOYMENT AND HANDOVER
+============================================================
+
+Deploy the working app, not just provide instructions.
+
+Target:
+- Vercel hosting.
+- Supabase hosted PostgreSQL + Auth.
+- HTTPS.
+- Installable PWA if feasible.
+- Private owner-only access.
+
+Deliverables:
+1. Complete working source code in the project repository/workspace.
+2. Database schema and migration files.
+3. Seed/initial configuration for 2027 goal targets.
+4. .env.example with names and descriptions only, no secrets.
+5. README with:
+   - Local setup.
+   - Supabase project setup.
+   - Environment variables.
+   - Migration instructions.
+   - Owner account setup / access restriction.
+   - Local development.
+   - Testing.
+   - Deployment.
+   - Backup/export.
+   - Architecture and data model.
+6. Automated tests and clear test results.
+7. Deployment URL after successful deployment.
+8. Confirmation of which features are implemented and tested.
+9. Any features not implemented must be explicitly listed. Never claim they work if they are placeholders.
+10. A short “first day setup” guide so the owner can configure their weekly training schedule and start logging.
+
+If you cannot directly access the user's Vercel/Supabase accounts or deploy because credentials/authorisation are missing:
+- Finish the complete implementation.
+- Provide exact step-by-step actions needed from the owner.
+- Identify the exact environment variables and where to obtain them.
+- Do not ask the user to paste secret keys into public chat.
+- Do not claim deployment is complete until the live URL has been verified.
+
+============================================================
+21. IMPLEMENTATION WORKFLOW — DO NOT SKIP
+============================================================
+
+Work in this order:
+
+PHASE 1 — INSPECT AND PLAN
+- Inspect the current workspace and existing project before changing files.
+- If there is an existing app, preserve useful work and integrate carefully.
+- Write a concise implementation plan and architecture.
+- Identify any blockers requiring credentials, but continue with independent work.
+
+PHASE 2 — FOUNDATION
+- Set up app framework, TypeScript, styling and components.
+- Configure Supabase client/server utilities.
+- Create database migrations, constraints, indexes and RLS.
+- Implement authentication and owner-only access.
+
+PHASE 3 — CORE DATA ENTRY
+- Implement Today screen.
+- Implement steps, body weight, strength workout and run logging.
+- Ensure real database persistence before polishing charts.
+- Implement edit/delete and history.
+
+PHASE 4 — CAREER AND EXPERIENCES
+- Implement career goals/tasks/sessions and applications/OAs.
+- Implement trips and swimming milestones.
+
+PHASE 5 — ANALYTICS
+- Implement reusable calculation functions.
+- Implement dashboard, weekly/monthly/yearly reviews.
+- Add charts and progress indicators.
+- Verify all values derive from real records.
+
+PHASE 6 — POLISH
+- Mobile-first responsive design.
+- Desktop layouts.
+- Dark/light mode.
+- PWA if feasible.
+- Empty/loading/error/offline states.
+- Accessibility and keyboard navigation.
+
+PHASE 7 — QA
+- Run lint, typecheck, tests and production build.
+- Fix all errors.
+- Test the calculations listed above.
+- Test auth and RLS.
+- Test on narrow mobile viewport and desktop.
+- Test cross-device persistence with two sessions if possible.
+
+PHASE 8 — DEPLOY
+- Deploy to Vercel and connect Supabase.
+- Configure environment variables and production redirect URLs.
+- Apply production migrations.
+- Verify live app, sign-in, data creation, data edit and cross-device persistence.
+- Provide verified URL and handover.
+
+Do not stop after generating a project plan or a beautiful landing page. Continue until the full application is implemented, tested and deployed or until a specific external credential/authorisation blocker prevents the final deployment step.
+
+============================================================
+22. ACCEPTANCE CRITERIA — APP IS NOT DONE UNTIL THESE PASS
+============================================================
+
+- Owner can sign in securely from phone and laptop.
+- Owner's data persists in the hosted database.
+- A record created on one device appears on the other.
+- The app has a useful Today screen and daily checklist.
+- Steps are stored as exact integer values per date.
+- Weekly step totals sum exact values and handle missing days correctly.
+- Five-day PPLPP training schedule is configurable.
+- Three priority runs can be planned and logged, with Sunday long run.
+- Optional easy runs do not count as missed targets.
+- Annual running distance accurately sums actual runs toward 1,000 km.
+- Race goal comparisons correctly enforce strict sub-times.
+- Strength logs preserve exercises, sets, reps and loads.
+- Bench/squat/deadlift progress is visible against 80/100/130 kg targets.
+- Body weight progress is visible against 70 kg.
+- Career goals/tasks/sessions can be created, edited and reviewed.
+- Two group trips can be tracked.
+- Swimming milestones can be tracked or paused.
+- Weekly and monthly summaries use real records and clearly identify missing data.
+- User can export their data.
+- No fake integrations, fake metrics, fake deployment status or placeholder buttons.
+- Production build succeeds.
+- Critical tests pass.
+- Private data is protected by authentication and RLS.
+
+FINAL INSTRUCTION:
+Build a dependable personal operating system for tracking the user's 2027 goals. Prioritise correctness, ease of daily use, data persistence, clear analytics and a polished mobile experience. Make the simplest robust implementation that satisfies the requirements. Do not add unrelated features or invent goals. Do not sacrifice data correctness for visual polish.
